@@ -2,14 +2,21 @@
 
 namespace App\Http\Middleware;
 
-use Illuminate\Auth\Middleware\Authenticate as Middleware;
+use Illuminate\Http\Request;
+use Illuminate\Auth\AuthenticationException;
 
 class Authenticate extends Middleware
 {
-    protected function redirectTo($request)
+    protected function unauthenticated($request, array $guards)
     {
-        if (! $request->expectsJson()) {
-            abort(401, 'Non authentifié');
+        // Si c'est une requête API
+        if ($request->expectsJson() || $request->is('api/*')) {
+            return response()->json(['message' => 'Non authentifié.'], 401);
         }
-    }
+
+        // Sinon, redirection web classique
+        return redirect()->guest(route('login'));
+}
+
+
 }

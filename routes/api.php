@@ -36,15 +36,21 @@ Route::middleware('auth:sanctum')->group(function () {
     });
     Route::get('/facture/{id}', [VenteController::class, 'afficherFacture']);
     Route::get('/medicaments', [MedicamentController::class, 'index']);
+    Route::get('/ventes/archives', [ArchiveController::class, 'archives']);
+
+    Route::post('/medicaments', [MedicamentController::class, 'store']);
+    Route::get('/medicaments/{reference}', [MedicamentController::class, 'show']);
+    Route::put('/medicaments/{reference}', [MedicamentController::class, 'update']);
+    Route::delete('/medicaments/{reference}', [MedicamentController::class, 'destroy']);
 });
+
 Route::get('/medicaments/faible-frequence', [MedicamentController::class, 'faibleFrequence']);
 Route::post('/ventes', [VenteController::class, 'validerVentes']);
-Route::apiResource('medicaments', MedicamentController::class);
 Route::get('/factures/{id}', [FactureController::class, 'show']);
 
-Route::get('/ventes/archives', [ArchiveController::class, 'archives']);
 Route::get('/archives/ventes', [ArchiveController::class, 'archives']);
 Route::get('/archives/ventes/{nomComplet}', [ArchiveController::class, 'archivesParClient']);
+Route::get('/medicaments/public', [MedicamentController::class, 'index']);
 
 Route::get('/notifications', [NotificationController::class, 'index']);
 Route::post('/notifications', [NotificationController::class, 'store']);

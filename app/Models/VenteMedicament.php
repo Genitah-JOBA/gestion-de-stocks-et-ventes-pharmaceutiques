@@ -6,11 +6,23 @@ use Illuminate\Database\Eloquent\Model;
 
 class VenteMedicament extends Model
 {
-    protected $table = 'Vente_Medicament';
-    protected $fillable = ['vente_id', 'medicament_id', 'quantite', 'prix_unitaire', 'sous_total'];
+    protected $table = 'vente_medicament';
+
+    protected $fillable = [
+        'vente_id',
+        'medicament_id',
+        'quantite',
+        'prix_unitaire',
+        'sous_total'
+    ];
 
     public function medicament()
     {
-        return $this->belongsTo(Medicament::class, 'medicament_id', 'reference');
-    }
+        return $this->belongsTo(
+            Medicament::class,
+            'medicament_id',   // FK dans vente_medicament
+            'reference'        // PK dans medicaments
+        );
+}
+
 }

@@ -12,6 +12,20 @@ use App\Events\MedicamentNotification;
 
 class VenteController extends Controller
 {
+    public function medicaments(\App\Models\Vente $vente)
+    {
+        // Récupère tous les médicaments liés à la vente avec leurs informations
+        $venteMedicaments = $vente->medicaments()->with('medicament')->get();
+
+        // Formate pour le frontend
+        return response()->json($venteMedicaments->map(function($item) {
+            return [
+                'quantite' => $item->quantite,
+                'medicament' => $item->medicament
+            ];
+        }));
+    }
+
     public function validerVentes(Request $request)
     {
         DB::beginTransaction();

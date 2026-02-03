@@ -14,7 +14,7 @@ class MedicamentController extends Controller
 {
     public function index()
     {
-        $medicaments = Medicament::all();
+        $medicaments = Medicament::where('quantite', '>', 0)->get();
         return response()->json($medicaments, 200);
     }
 
@@ -74,17 +74,13 @@ class MedicamentController extends Controller
 
     public function show($reference)
     {
-        $medicament = Medicament::find($reference);
+        $medicament = Medicament::where('reference', $reference)->first();
 
         if (!$medicament) {
             return response()->json(['message' => 'Médicament non trouvé'], 404);
         }
 
         return response()->json($medicament, 200);
-        return response()->json(Medicament::all()->map(function ($med) {
-            $med->prix_unitaire = (float) $med->prix_unitaire;
-            return $med;
-        }));
     }
 
     public function update(Request $request, $reference)
@@ -133,41 +129,18 @@ class MedicamentController extends Controller
 
     public function destroy($reference)
     {
+        // 1. On trouve le médicament en utilisant la référence
         $medicament = Medicament::where('reference', $reference)->first();
 
         if (!$medicament) {
             return response()->json(['message' => 'Médicament non trouvé'], 404);
         }
+        
+        // 2. On appelle la méthode delete() sur l'objet trouvé
+        $medicament->delete();
 
-        $nom = $medicament->nom;
-        $frequence = $medicament->frequence_utilisation;
-        $dateExpiration = $medicament->date_expiration;
-
-        try {
-            $medicament->delete();
-
-            $alerts = [];
-            if ($frequence < 50) {
-                $alerts[] = 'fréquence faible';
-            }
-
-            $now = Carbon::now();
-            $dateExp = Carbon::parse($dateExpiration);
-            $diffDays = $dateExp->diffInDays($now, false);
-
-            if ($diffDays >= 0 && $diffDays <= 30) {
-                $alerts[] = 'expiration proche (<= 1 mois)';
-            }
-
-            if (count($alerts) > 0) {
-                event(new MedicamentNotification($nom, $frequence, $dateExpiration, $alerts));
-            }
-
-            return response()->json(['message' => 'Médicament supprimé avec succès'], 200);
-        } catch (\Exception $e) {
-            \Log::error('Erreur suppression médicament : ' . $e->getMessage());
-            return response()->json(['message' => 'Erreur interne du serveur'], 500);
-        }
+        // 3. On renvoie une réponse de succès (204 No Content)
+        return response()->noContent();
     }
 
     public function checkMedicamentsAlerts()

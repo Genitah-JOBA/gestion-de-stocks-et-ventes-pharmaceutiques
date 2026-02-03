@@ -20,16 +20,12 @@ class Kernel extends ConsoleKernel
     
     protected function schedule(Schedule $schedule): void
     {
-        $schedule->command('verifier:medicaments')->everyMinute();
-        
-        $schedule->call(function () {
-            \Log::info('✅ La tâche CRON fonctionne bien à ' . now());
-        })->everyMinute();
+        $schedule->command('medicament:check')->everyMinute();
     }
 
     protected function commands(): void
     {
         $this->load(__DIR__.'/Commands');
-        require base_path('routes/console.php');
+            require base_path('routes/console.php');
     }
 }

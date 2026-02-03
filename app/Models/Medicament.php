@@ -5,12 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Support\Carbon;
+use App\Models\Notification;
 
 class Medicament extends Model
 {
     protected $table = 'medicament';
     protected $primaryKey = 'reference';
     public $incrementing = false;
+    protected $keyType = 'string';
     public $timestamps = true;
 
     protected $fillable = [
@@ -54,5 +56,13 @@ class Medicament extends Model
         return $this->belongsToMany(Vente::class, 'vente_medicament', 'medicament_id', 'vente_id')
             ->withPivot('quantite', 'prix_unitaire', 'sous_total')
             ->withTimestamps();
+    }
+    
+    /**
+     * Get the notifications for the medicament.
+     */
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class, 'medicament_reference', 'reference');
     }
 }
